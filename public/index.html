@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuvio AI Stabilizer — Anthology TR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <div class="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
+    <!-- Üst Başlık -->
+    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div>
+        <h1 class="text-2xl font-bold bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">
+          Nuvio AI Stabilizer (TR)
+        </h1>
+        <p class="text-sm text-slate-400">
+          OpenRouter AI + Arka Plan Yandex Tarayıcısı & 10sn Önceden Milisaniye Senkronlu Yayın Geçişi
+        </p>
+      </div>
+      <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2">
+        <span class="text-xs text-slate-400">Nuvio Manifest:</span>
+        <code id="manifestUrl" class="text-xs text-cyan-400 select-all"></code>
+        <button onclick="copyManifest()" class="text-xs bg-indigo-600 hover:bg-indigo-500 px-2.5 py-1 rounded font-medium">
+          Kopyala
+        </button>
+      </div>
+    </header>
+
+    <!-- Ayarlar & Özel Eklenti -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-semibold text-sm text-slate-200">🤖 OpenRouter AI Agent</h2>
+          <span id="aiBadge" class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400">Kontrol ediliyor...</span>
+        </div>
+        <div class="flex gap-2">
+          <input id="openrouterKey" type="password" placeholder="sk-or-v1-..."
+            class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-500" />
+          <button onclick="saveOpenRouter()" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-lg text-sm font-medium">
+            Kaydet
+          </button>
+        </div>
+        <p class="text-xs text-slate-500">Model sistem tarafından otomatik seçilir (Gemini 2.0 Flash / GPT-4o Mini / Llama 3.3).</p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+        <h2 class="font-semibold text-sm text-slate-200">🧩 Özel Nuvio / Stremio Eklentisi Ekle</h2>
+        <div class="flex gap-2">
+          <input id="addonName" type="text" placeholder="Eklenti Adı"
+            class="w-1/3 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500" />
+          <input id="addonUrl" type="text" placeholder="https://.../manifest.json"
+            class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500" />
+          <button onclick="addCustomAddon()" class="bg-cyan-600 hover:bg-cyan-500 px-4 py-2 rounded-lg text-sm font-medium">
+            Ekle
+          </button>
+        </div>
+        <div id="customAddonsList" class="text-xs text-slate-400"></div>
+      </div>
+    </div>
+
+    <!-- Canlı Stabilizatör & Loglar -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-semibold text-sm text-slate-200">⚡ 10sn Ön-Geçiş & Milisaniye Senkron Testi</h2>
+          <button onclick="simulatePreStall()" class="text-xs bg-amber-600 hover:bg-amber-500 px-3 py-1.5 rounded-lg font-medium">
+            Donma Öngörüsü Tetikle (Buffer &lt; 10sn)
+          </button>
+        </div>
+        <video id="videoPlayer" controls class="w-full aspect-video bg-black rounded-lg border border-slate-800"></video>
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span id="playerStatus">Hazır — TRT 1 HD test yayını</span>
+          <span id="syncStatus">Senkron: 0 ms</span>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col">
+        <h2 class="font-semibold text-sm text-slate-200 mb-2">📡 Canlı AI & Tarayıcı Logları</h2>
+        <div id="logBox" class="flex-1 bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs font-mono space-y-1.5 overflow-y-auto max-h-80 text-slate-300">
+          <div class="text-slate-500">Sistem başlatıldı, WebSocket bekleniyor...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Anthology Sağlayıcıları -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-semibold text-sm text-slate-200">🇹🇷 Anthology Türkiye Sağlayıcı Havuzu</h2>
+        <span id="providerCount" class="text-xs text-slate-400">Yükleniyor...</span>
+      </div>
+      <div id="providersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </div>
+  </div>
+
+  <script>
+    const manifestEl = document.getElementById('manifestUrl');
+    manifestEl.textContent = `${window.location.origin}/manifest.json`;
+
+    function copyManifest() {
+      navigator.clipboard.writeText(manifestEl.textContent);
+      appendLog('📋 Manifest URL panoya kopyalandı.');
+    }
+
+    function appendLog(msg) {
+      const box = document.getElementById('logBox');
+      const div = document.createElement('div');
+      const time = new Date().toLocaleTimeString('tr-TR');
+      div.textContent = `[${time}] ${msg}`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // WebSocket bağlantısı
+    const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const ws = new WebSocket(`${wsProto}//${window.location.host}`);
+    ws.onopen = () => appendLog('🟢 Canlı telemetri bağlantısı kuruldu.');
+    ws.onmessage = (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        if (data.message) appendLog(data.message);
+      } catch {}
+    };
+
+    async function loadStatus() {
+      const res = await fetch('/api/status');
+      const data = await res.json();
+      const badge = document.getElementById('aiBadge');
+      if (data.openrouterConfigured) {
+        badge.textContent = `Aktif (${data.activeModel})`;
+        badge.className = 'text-xs px-2 py-0.5 rounded bg-emerald-900/60 text-emerald-300';
+      } else {
+        badge.textContent = 'Heuristik Mod (Key Yok)';
+        badge.className = 'text-xs px-2 py-0.5 rounded bg-amber-900/60 text-amber-300';
+      }
+    }
+
+    async function saveOpenRouter() {
+      const apiKey = document.getElementById('openrouterKey').value;
+      await fetch('/api/settings/openrouter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ apiKey })
+      });
+      loadStatus();
+    }
+
+    async function loadProviders() {
+      const res = await fetch('/api/providers');
+      const data = await res.json();
+      document.getElementById('providerCount').textContent = `${data.providers.length} sağlayıcı`;
+
+      const grid = document.getElementById('providersGrid');
+      grid.innerHTML = data.providers.map(p => `
+        <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="font-medium text-sm text-slate-200">${p.name}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded ${p.status === 'active' ? 'bg-emerald-900/50 text-emerald-300' : p.status === 'unreachable' ? 'bg-rose-900/50 text-rose-300' : 'bg-slate-800 text-slate-400'}">
+                ${p.status}${p.latencyMs ? ` (${p.latencyMs}ms)` : ''}
+              </span>
+            </div>
+            <div class="text-xs text-slate-400 truncate mt-1">${p.url}</div>
+          </div>
+          <button onclick="resolveProvider('${p.key}')" class="w-full text-xs bg-slate-800 hover:bg-indigo-600 py-1.5 rounded font-medium transition">
+            🔍 Yandex + AI ile Güncelle
+          </button>
+        </div>
+      `).join('');
+
+      const customList = document.getElementById('customAddonsList');
+      customList.innerHTML = data.customAddons.length
+        ? 'Eklenenler: ' + data.customAddons.map(a => a.name).join(', ')
+        : 'Henüz özel eklenti eklenmedi.';
+    }
+
+    async function resolveProvider(key) {
+      appendLog(`⏳ ${key} için Yandex + AI taraması başlatıldı...`);
+      await fetch(`/api/providers/${key}/resolve`, { method: 'POST' });
+      loadProviders();
+    }
+
+    async function addCustomAddon() {
+      const name = document.getElementById('addonName').value;
+      const manifestUrl = document.getElementById('addonUrl').value;
+      if (!manifestUrl) return;
+      await fetch('/api/addons', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, manifestUrl })
+      });
+      document.getElementById('addonName').value = '';
+      document.getElementById('addonUrl').value = '';
+      loadProviders();
+    }
+
+    async function simulatePreStall() {
+      const video = document.getElementById('videoPlayer');
+      const currentTimeMs = Math.round((video.currentTime || 12.45) * 1000);
+      const res = await fetch('/api/stabilizer/evaluate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId: 'demo-session',
+          activeUrl: 'https://tv-trt1.medya.trt.com.tr/master.m3u8',
+          backups: [
+            'https://tv-trt1-yedek.medya.trt.com.tr/master.m3u8',
+            'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'
+          ],
+          currentTimeMs,
+          bufferAheadSec: 8.5,
+          bandwidthKbps: 650
+        })
+      });
+      const decision = await res.json();
+      document.getElementById('syncStatus').textContent = `Senkron: ${decision.syncPositionMs || currentTimeMs} ms`;
+    }
+
+    loadStatus();
+    loadProviders();
+  </script>
+</body>
+</html>

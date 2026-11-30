@@ -1,0 +1,14 @@
+{
+  "id": "com.nuvio.ai.stabilizer",
+  "version": "1.0.0",
+  "name": "Nuvio AI Stabilizer (TR)",
+  "description": "OpenRouter AI + Yandex Otomatik Domain Çözücü & 10sn Önceden Milisaniye Senkronlu Yayın Stabilizatörü (Anthology TR)",
+  "resources": ["catalog", "stream"],
+  "types": ["movie", "series", "tv"],
+  "catalogs": [
+    { "type": "tv", "id": "nuvio_tr_live", "name": "Türkiye Canlı TV (AI Stabil)" },
+    { "type": "movie", "id": "nuvio_tr_movies", "name": "Anthology Türkçe Filmler" },
+    { "type": "series", "id": "nuvio_tr_series", "name": "Anthology Türkçe Diziler" }
+  ],
+  "idPrefixes": ["tt", "nuvio_"]
+}
