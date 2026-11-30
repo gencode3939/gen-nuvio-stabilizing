@@ -17,14 +17,15 @@ cp .env.example .env
 npm start
 ```
 
-## Nuvio / Stremio Eklenti Linki
-Sunucu çalıştıktan sonra Nuvio veya Stremio eklenti kurulum ekranına aşağıdaki adresi yapıştırın:
+## Nuvio / Stremio Eklenti Linki (Telefondan & Her Yerden Erişim)
+Nuvio veya Stremio eklenti kurulum ekranına doğrudan aşağıdaki GitHub Raw linkini yapıştırabilirsiniz:
 
 ```text
-http://localhost:3000/manifest.json
+https://raw.githubusercontent.com/gencode3939/gen-nuvio-stabilizing/arena/622cc235-gen-nuvio-stabilizing/manifest.json
 ```
 
-*(Uzak sunucu veya canlı önizleme kullanıyorsanız `localhost:3000` yerine kendi alan adınızı yazın.)*
+### Vercel ile 7/24 Bulut Sunucusu (Önerilen — Telefondan Tam AI & Stabilizatör Erişimi)
+Bu repo `vercel.json` içerir. Vercel'e deploy ettiğinizde `https://<sizin-projeniz>.vercel.app/manifest.json` adresi üzerinden AI + Yandex + 10sn ön-geçiş özellikleriyle telefondan da kesintisiz çalışır.
 
 ## Kontrol Paneli
 Tarayıcıdan açın:
