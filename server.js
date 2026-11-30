@@ -48,8 +48,36 @@ app.get('/manifest.json', (req, res) => {
       { type: 'movie', id: 'nuvio_tr_movies', name: 'Anthology Türkçe Filmler' },
       { type: 'series', id: 'nuvio_tr_series', name: 'Anthology Türkçe Diziler' }
     ],
-    idPrefixes: ['tt', 'nuvio_']
+    idPrefixes: ['tt', 'nuvio_'],
+    behaviorHints: {
+      configurable: true,
+      configurationRequired: false
+    }
   });
+});
+
+// Nuvio içinden "Ayarla / Configure" tıklandığında doğrudan paneli açar
+app.get('/configure', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+// Nuvio oynatıcısı için doğrudan stabilize edilmiş akış proxy'si
+app.get('/proxy/stream', async (req, res) => {
+  const targetUrl = req.query.url;
+  if (!targetUrl) return res.status(400).send('url parametresi gerekli');
+  try {
+    const upstream = await fetch(targetUrl, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
+      signal: AbortSignal.timeout(10000)
+    });
+    res.status(upstream.status);
+    const contentType = upstream.headers.get('content-type');
+    if (contentType) res.setHeader('Content-Type', contentType);
+    const buf = Buffer.from(await upstream.arrayBuffer());
+    res.send(buf);
+  } catch (err) {
+    res.status(502).send(`Proxy hatası: ${err.message}`);
+  }
 });
 
 app.get('/catalog/:type/:id.json', (req, res) => {
